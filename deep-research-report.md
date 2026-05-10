@@ -382,3 +382,21 @@ The About page should position Forgee as a focused product engineering studio wi
 ![Detail Page](design-references/07 Start_a_Project/01 Detail Page.png)
 
 ![Footer Section](design-references/07 Start_a_Project/02 FooterSection.png)
+
+Frontend:
+Next.js + Tailwind + TS
+
+Backend:
+Next.js API Routes
+
+Database:
+MongoDB Atlas + Mongoose
+
+Emails:
+Resend
+
+Deployment:
+Vercel
+
+Analytics:
+PostHog
