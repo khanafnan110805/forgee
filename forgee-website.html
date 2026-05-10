@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forgee — MVP Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --lime:#d4ff00;
+    --black:#0a0a0a;
+    --border:#1f1f1f;
+    --gray:#666;
+    --light:#999;
+    --white:#fff;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:#0a0a0a;
+    color:#fff;
+    font-family:'Barlow',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:#d4ff00;color:#0a0a0a}
+  a{color:inherit;text-decoration:none}
+  button{cursor:pointer;background:none;border:none;font-family:inherit}
+
+  /* LAYOUT */
+  .container{max-width:1400px;margin:0 auto;padding:0 2rem}
+  @media(max-width:768px){.container{padding:0 1.25rem}}
+
+  /* PAGE SYSTEM */
+  .page{display:none;min-height:100vh}
+  .page.active{display:block}
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    border-bottom:1px solid transparent;
+    transition:all .3s ease;
+    background:rgba(10,10,10,0);
+  }
+  nav.scrolled{
+    background:rgba(10,10,10,.95);
+    backdrop-filter:blur(8px);
+    border-bottom-color:#1f1f1f;
+  }
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    height:72px;
+  }
+  .logo{display:flex;align-items:center;gap:.625rem;cursor:pointer}
+  .logo-box{
+    width:36px;height:36px;background:#d4ff00;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;flex-shrink:0;
+  }
+  .logo-box span{color:#0a0a0a;font-weight:900;font-size:1.1rem;line-height:1}
+  .logo-box::after{
+    content:'';position:absolute;bottom:-4px;right:-4px;
+    width:8px;height:8px;border:1px solid #d4ff00;
+  }
+  .logo-name{color:#fff;font-weight:900;font-size:1.125rem;letter-spacing:-.02em}
+  .nav-links{display:flex;align-items:center;gap:2rem}
+  @media(max-width:768px){.nav-links{display:none}}
+  .nav-link{
+    font-size:.875rem;font-weight:500;color:#999;
+    transition:color .2s ease;cursor:pointer;
+  }
+  .nav-link:hover,.nav-link.active{color:#d4ff00}
+  .btn-lime{
+    display:inline-flex;align-items:center;gap:.5rem;
+    background:#d4ff00;color:#0a0a0a;
+    font-size:.6875rem;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;padding:.875rem 1.375rem;
+    transition:opacity .2s;cursor:pointer;border:none;white-space:nowrap;
+    font-family:'Barlow',sans-serif;
+  }
+  .btn-lime:hover{opacity:.88}
+  .btn-outline{
+    display:inline-flex;align-items:center;gap:.5rem;
+    background:transparent;color:#fff;
+    font-size:.6875rem;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;padding:.875rem 1.375rem;
+    border:1px solid #1f1f1f;
+    transition:border-color .2s,color .2s;cursor:pointer;
+    font-family:'Barlow',sans-serif;
+  }
+  .btn-outline:hover{border-color:#fff}
+  .btn-dark{
+    display:inline-flex;align-items:center;gap:.5rem;
+    background:#0a0a0a;color:#fff;
+    font-size:.6875rem;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;padding:.875rem 1.375rem;
+    transition:background .2s;cursor:pointer;border:none;
+    font-family:'Barlow',sans-serif;
+  }
+  .btn-dark:hover{background:#1a1a1a}
+
+  /* HAMBURGER */
+  .hamburger{display:none;flex-direction:column;gap:5px;padding:.5rem;cursor:pointer}
+  @media(max-width:768px){.hamburger{display:flex}}
+  .hamburger span{display:block;width:24px;height:1px;background:#fff;transition:all .3s}
+  .hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+  .hamburger.open span:nth-child(2){opacity:0}
+  .hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+
+  /* MOBILE MENU */
+  .mobile-menu{
+    display:none;position:fixed;inset:0;z-index:90;
+    background:#0a0a0a;flex-direction:column;justify-content:center;
+    padding:0 2rem;
+  }
+  .mobile-menu.open{display:flex}
+  .mobile-menu-link{
+    font-size:clamp(2rem,8vw,4rem);font-weight:900;
+    color:#fff;cursor:pointer;padding:.5rem 0;
+    transition:color .2s;
+  }
+  .mobile-menu-link:hover{color:#d4ff00}
+
+  /* TYPOGRAPHY */
+  .disp-xl{font-size:clamp(3.2rem,7.5vw,7rem);line-height:.92;font-weight:900;letter-spacing:-.025em}
+  .disp-lg{font-size:clamp(2.5rem,5.5vw,5rem);line-height:.93;font-weight:900;letter-spacing:-.025em}
+  .disp-md{font-size:clamp(1.75rem,3.5vw,3.25rem);line-height:.97;font-weight:900;letter-spacing:-.02em}
+  .disp-sm{font-size:clamp(1.375rem,2.5vw,2rem);line-height:1.1;font-weight:800}
+  .label{
+    font-size:.6875rem;font-weight:500;letter-spacing:.14em;
+    color:#666;text-transform:uppercase;
+  }
+  .label-lime{
+    font-size:.6875rem;font-weight:600;letter-spacing:.14em;
+    color:#d4ff00;text-transform:uppercase;
+  }
+  .text-lime{color:#d4ff00}
+
+  /* SECTION */
+  .section{padding:5.5rem 0}
+  @media(max-width:768px){.section{padding:3.5rem 0}}
+  .border-top{border-top:1px solid #1f1f1f}
+  .border-bottom{border-bottom:1px solid #1f1f1f}
+
+  /* TICKER */
+  @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .ticker-wrap{overflow:hidden;white-space:nowrap;padding:1.25rem 0}
+  .ticker-inner{display:inline-flex;animation:ticker 32s linear infinite}
+  .ticker-item{
+    display:inline-flex;align-items:center;gap:.75rem;
+    padding:0 2.5rem;color:#2e2e2e;font-weight:800;
+    font-size:1.25rem;letter-spacing:-.01em;
+  }
+  .ticker-dot{color:#d4ff00;font-size:.875rem}
+
+  /* GRID BORDER CARDS */
+  .border-grid{border:1px solid #1f1f1f}
+  .cell{border-color:#1f1f1f}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(28px)}100%{opacity:1;transform:translateY(0)}}
+  .fade-up{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+  .fade-up.visible{opacity:1;transform:translateY(0)}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;
+    justify-content:flex-end;padding-bottom:5rem;padding-top:8rem;
+  }
+  .hero-grid{display:grid;grid-template-columns:1fr;gap:2rem}
+  @media(min-width:1024px){.hero-grid{grid-template-columns:1fr 320px;align-items:end}}
+  .hero-title{margin-bottom:.75rem}
+  .hero-line{
+    height:2px;background:#d4ff00;
+    margin-top:.5rem;margin-bottom:2.5rem;
+    max-width:640px;
+  }
+  .hero-sub{color:#999;font-size:1.0625rem;line-height:1.6;max-width:520px;margin-bottom:2.5rem}
+  .hero-ctas{display:flex;gap:.75rem;flex-wrap:wrap}
+  .booking-card{border:1px solid #1f1f1f;padding:1.5rem}
+  .booking-dot{
+    display:inline-block;width:8px;height:8px;
+    border-radius:50%;background:#d4ff00;margin-right:.5rem;
+  }
+  .booking-label{
+    display:flex;align-items:center;
+    font-size:.6875rem;font-weight:600;letter-spacing:.14em;
+    color:#d4ff00;text-transform:uppercase;margin-bottom:1rem;
+  }
+  .booking-text{color:#ccc;font-size:.875rem;line-height:1.6}
+
+  /* METRICS */
+  .metrics-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:1024px){.metrics-grid{grid-template-columns:repeat(4,1fr)}}
+  .metric-cell{padding:2.5rem 2rem}
+  .metric-cell:not(:last-child){border-right:1px solid #1f1f1f}
+  @media(max-width:1023px){
+    .metric-cell:nth-child(2){border-right:none}
+    .metric-cell:nth-child(3),.metric-cell:nth-child(4){border-top:1px solid #1f1f1f}
+    .metric-cell:nth-child(4){border-right:none}
+  }
+  .metric-val{font-size:clamp(2.25rem,4vw,3.75rem);font-weight:900;color:#d4ff00;line-height:1;margin-bottom:.75rem}
+
+  /* SERVICES PREVIEW */
+  .svc-header{display:grid;grid-template-columns:1fr;gap:2rem;margin-bottom:3.5rem}
+  @media(min-width:1024px){.svc-header{grid-template-columns:1fr 1fr;align-items:end}}
+  .svc-grid{
+    display:grid;grid-template-columns:1fr;
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:640px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1024px){.svc-grid{grid-template-columns:repeat(3,1fr)}}
+  .svc-cell{
+    padding:2rem 2rem 2.5rem;border-bottom:1px solid #1f1f1f;
+    transition:background .2s;
+  }
+  .svc-cell:hover{background:#0d0d0d}
+  .svc-cell.lime-bg{background:#d4ff00}
+  .svc-cell.lime-bg:hover{background:#c8f200}
+  .svc-icon{color:#d4ff00;margin-bottom:1.5rem}
+  .svc-cell.lime-bg .svc-icon{color:#0a0a0a}
+  .svc-num{font-size:.6875rem;font-weight:600;letter-spacing:.14em;color:#555;margin-bottom:.75rem}
+  .svc-title{font-size:1.125rem;font-weight:700;color:#fff;margin-bottom:.625rem}
+  .svc-cell.lime-bg .svc-title{color:#0a0a0a}
+  .svc-desc{font-size:.875rem;color:#555;line-height:1.6}
+  .svc-cell.lime-bg .svc-desc{color:rgba(0,0,0,.65)}
+
+  /* WORK CARD */
+  .work-card{
+    border:1px solid #1f1f1f;
+    display:grid;grid-template-columns:1fr;
+  }
+  @media(min-width:1024px){.work-card{grid-template-columns:1fr 1fr}}
+  .work-visual{
+    display:flex;align-items:center;justify-content:center;
+    min-height:320px;padding:3rem;position:relative;
+    background:#111;
+  }
+  .work-info{
+    padding:2.5rem 2.75rem;
+    border-top:1px solid #1f1f1f;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  @media(min-width:1024px){.work-info{border-top:none;border-left:1px solid #1f1f1f}}
+  .tag-pill{
+    display:inline-block;border:1px solid #333;
+    color:#999;font-size:.75rem;padding:.375rem .75rem;
+    margin-right:.5rem;margin-bottom:1.5rem;
+  }
+  .work-outcome{
+    border-top:1px solid #1f1f1f;padding-top:1.5rem;
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:1.5rem;
+  }
+  .outcome-arrow{
+    width:48px;height:48px;background:#d4ff00;
+    display:flex;align-items:center;justify-content:center;
+    color:#0a0a0a;font-size:1.25rem;font-weight:900;
+    cursor:pointer;flex-shrink:0;transition:opacity .2s;
+  }
+  .outcome-arrow:hover{opacity:.85}
+
+  /* TESTIMONIALS */
+  .testi-grid{
+    display:grid;grid-template-columns:1fr;
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:768px){.testi-grid{grid-template-columns:repeat(3,1fr)}}
+  .testi-cell{padding:2.5rem}
+  .testi-cell:not(:last-child){border-bottom:1px solid #1f1f1f}
+  @media(min-width:768px){
+    .testi-cell:not(:last-child){border-bottom:none;border-right:1px solid #1f1f1f}
+  }
+  .testi-quote{color:#d4ff00;font-size:2rem;font-weight:900;line-height:1;margin-bottom:1.5rem}
+  .testi-text{color:#fff;font-size:.9375rem;line-height:1.65;margin-bottom:2rem}
+  .testi-divider{border:none;border-top:1px solid #1f1f1f;margin-bottom:1.25rem}
+  .testi-name{font-weight:700;font-size:.875rem;margin-bottom:.25rem}
+  .testi-role{color:#555;font-size:.875rem}
+
+  /* PROCESS */
+  .process-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:768px){.process-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1200px){.process-grid{grid-template-columns:repeat(6,1fr)}}
+  .process-cell{padding:1.75rem 1.5rem;border-bottom:1px solid #1f1f1f}
+  @media(min-width:1200px){.process-cell{border-bottom:none;border-right:1px solid #1f1f1f}}
+  @media(max-width:1199px){
+    .process-cell:nth-child(odd){border-right:1px solid #1f1f1f}
+    .process-cell:nth-last-child(-n+2){border-bottom:none}
+  }
+  @media(min-width:768px) and (max-width:1199px){
+    .process-cell:nth-child(3n){border-right:none}
+    .process-cell:nth-last-child(-n+3){border-bottom:none}
+  }
+  .process-num{font-size:.6875rem;font-weight:700;letter-spacing:.14em;color:#d4ff00;margin-bottom:1rem}
+  .process-title{font-weight:700;font-size:.9375rem;color:#fff;margin-bottom:.5rem}
+  .process-desc{font-size:.8125rem;color:#555;line-height:1.55}
+
+  /* CTA SECTION */
+  .cta-box{
+    background:#d4ff00;padding:4rem 3.5rem;
+    position:relative;overflow:hidden;
+  }
+  @media(max-width:768px){.cta-box{padding:2.5rem 1.75rem}}
+  .cta-circle1{
+    position:absolute;right:2rem;top:50%;transform:translateY(-50%);
+    width:240px;height:240px;border-radius:50%;
+    border:1px solid rgba(0,0,0,.1);pointer-events:none;
+  }
+  .cta-circle2{
+    position:absolute;right:4rem;top:50%;transform:translateY(-50%);
+    width:160px;height:160px;border-radius:50%;
+    border:1px solid rgba(0,0,0,.08);pointer-events:none;
+  }
+  .cta-label{color:rgba(0,0,0,.5);font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.5rem}
+  .cta-title{font-weight:900;letter-spacing:-.02em;color:#0a0a0a;margin-bottom:1.25rem}
+  .cta-sub{color:rgba(0,0,0,.6);font-size:.9375rem;line-height:1.6;max-width:400px;margin-bottom:2.25rem}
+
+  /* FOOTER */
+  footer{border-top:1px solid #1f1f1f}
+  .footer-top{
+    display:grid;grid-template-columns:1fr;gap:3rem;
+    padding:4rem 0;border-bottom:1px solid #1f1f1f;
+  }
+  @media(min-width:1024px){.footer-top{grid-template-columns:1fr 1fr 1fr 1fr}}
+  .footer-col-wide{grid-column:span 1}
+  @media(min-width:1024px){.footer-col-wide{grid-column:span 2}}
+  .footer-col-title{font-size:.6875rem;font-weight:500;letter-spacing:.14em;color:#666;text-transform:uppercase;margin-bottom:1.5rem}
+  .footer-links{display:flex;flex-direction:column;gap:.75rem}
+  .footer-link{color:#999;font-size:.875rem;cursor:pointer;transition:color .2s}
+  .footer-link:hover{color:#fff}
+  .footer-email{
+    display:flex;align-items:center;gap:.5rem;
+    color:#999;font-size:.875rem;margin-top:1rem;
+    cursor:pointer;transition:color .2s;
+  }
+  .footer-email:hover{color:#fff}
+  .footer-bottom{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.5rem 0;flex-wrap:wrap;gap:1rem;
+  }
+  .footer-logo{display:flex;align-items:center;gap:.625rem}
+  .footer-logo-box{
+    width:28px;height:28px;background:#d4ff00;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .footer-logo-box span{color:#0a0a0a;font-weight:900;font-size:.875rem}
+  .footer-logo-name{color:#fff;font-weight:900;font-size:.875rem;letter-spacing:-.01em}
+  .footer-copy{color:#333;font-size:.75rem}
+  .social-icons{display:flex;gap:.75rem}
+  .social-icon{
+    width:36px;height:36px;border:1px solid #1f1f1f;
+    display:flex;align-items:center;justify-content:center;
+    color:#555;transition:color .2s,border-color .2s;cursor:pointer;
+  }
+  .social-icon:hover{color:#fff;border-color:#fff}
+
+  /* ── SERVICES PAGE ── */
+  .svc-cards-grid{
+    display:grid;grid-template-columns:1fr;
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:768px){.svc-cards-grid{grid-template-columns:repeat(2,1fr)}}
+  .svc-card{
+    padding:2.75rem 3rem;border-bottom:1px solid #1f1f1f;
+    transition:background .2s;
+  }
+  @media(min-width:768px){
+    .svc-card:nth-child(odd){border-right:1px solid #1f1f1f}
+  }
+  .svc-card:hover{background:#0d0d0d}
+  .svc-card-phase{font-size:.6875rem;font-weight:700;letter-spacing:.14em;color:#d4ff00;text-transform:uppercase}
+  .svc-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.75rem}
+  .svc-card-title{font-size:1.625rem;font-weight:900;color:#fff;margin:1rem 0 .75rem;line-height:1.1}
+  .svc-card-desc{color:#666;font-size:.875rem;line-height:1.65;margin-bottom:1.75rem}
+  .svc-deliverable{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.75rem}
+  .svc-arrow{color:#d4ff00;font-size:.875rem;flex-shrink:0;margin-top:.1rem}
+  .svc-deliv-text{color:#777;font-size:.875rem}
+  
+  /* PRICING */
+  .pricing-grid{display:grid;grid-template-columns:1fr;gap:4rem}
+  @media(min-width:1024px){.pricing-grid{grid-template-columns:1fr 1fr;align-items:start}}
+  .pricing-table{border:1px solid #1f1f1f}
+  .pricing-row{
+    display:grid;grid-template-columns:1fr;gap:.375rem;
+    padding:1.25rem 1.5rem;border-bottom:1px solid #1f1f1f;
+    transition:background .2s;
+  }
+  @media(min-width:600px){.pricing-row{grid-template-columns:1fr 1fr 1fr}}
+  .pricing-row:last-child{border-bottom:none}
+  .pricing-row:hover{background:#0d0d0d}
+  .pricing-name{color:#fff;font-weight:600;font-size:.9375rem}
+  .pricing-price{color:#d4ff00;font-weight:700;font-size:.875rem}
+  .pricing-note{color:#555;font-size:.8125rem;line-height:1.5}
+
+  /* WORK PAGE */
+  .work-projects{display:flex;flex-direction:column}
+  .work-project{border:1px solid #1f1f1f;border-top:none}
+  .work-project:first-child{border-top:1px solid #1f1f1f}
+  .work-proj-inner{display:grid;grid-template-columns:1fr}
+  @media(min-width:1024px){.work-proj-inner{grid-template-columns:1fr 1fr}}
+  .work-proj-visual{
+    min-height:300px;display:flex;align-items:center;
+    justify-content:center;padding:3rem;position:relative;
+  }
+  .work-proj-tag{
+    position:absolute;top:1.25rem;left:1.25rem;
+    border:1px solid #333;color:#999;font-size:.75rem;padding:.375rem .75rem;
+  }
+  .work-proj-info{
+    padding:2.5rem;border-top:1px solid #1f1f1f;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  @media(min-width:1024px){.work-proj-info{border-top:none;border-left:1px solid #1f1f1f}}
+  .work-client{color:#555;font-size:.875rem;margin-bottom:.5rem}
+  .work-proj-title{color:#fff;font-size:1.375rem;font-weight:900;line-height:1.2;margin-bottom:.75rem}
+  .work-proj-desc{color:#555;font-size:.875rem;line-height:1.6;margin-bottom:1.25rem}
+  .work-stack{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+  .stack-tag{border:1px solid #1f1f1f;color:#555;font-size:.75rem;padding:.25rem .625rem}
+  .work-proj-outcome{border-top:1px solid #1f1f1f;padding-top:1.25rem;margin-top:auto}
+  .work-outcome-val{color:#d4ff00;font-weight:700;font-size:.9375rem;margin-top:.375rem}
+
+  /* ABOUT PAGE */
+  .story-grid{display:grid;grid-template-columns:1fr;gap:3.5rem}
+  @media(min-width:1024px){.story-grid{grid-template-columns:1fr 1fr}}
+  .story-text{color:#888;font-size:.9375rem;line-height:1.75}
+  .story-text p+p{margin-top:1.25rem}
+  .principles-grid{
+    display:grid;grid-template-columns:1fr;
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:768px){.principles-grid{grid-template-columns:repeat(2,1fr)}}
+  .principle-cell{
+    padding:2.5rem;border-bottom:1px solid #1f1f1f;
+    transition:background .2s;
+  }
+  @media(min-width:768px){
+    .principle-cell:nth-child(odd){border-right:1px solid #1f1f1f}
+    .principle-cell:nth-last-child(-n+2){border-bottom:none}
+  }
+  .principle-cell:hover{background:#0d0d0d}
+  .principle-num{font-size:.6875rem;font-weight:700;letter-spacing:.14em;color:#d4ff00;margin-bottom:1.25rem}
+  .principle-title{font-size:1.125rem;font-weight:700;color:#fff;margin-bottom:.625rem}
+  .principle-desc{color:#555;font-size:.875rem;line-height:1.6}
+  .people-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:768px){.people-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1100px){.people-grid{grid-template-columns:repeat(4,1fr)}}
+  .person-card{border-right:1px solid #1f1f1f;border-bottom:1px solid #1f1f1f}
+  @media(min-width:1100px){
+    .person-card:nth-child(4n){border-right:none}
+  }
+  @media(min-width:768px) and (max-width:1099px){
+    .person-card:nth-child(3n){border-right:none}
+  }
+  @media(max-width:767px){
+    .person-card:nth-child(even){border-right:none}
+  }
+  .person-photo{
+    aspect-ratio:4/3;background:#111;
+    display:flex;align-items:center;justify-content:center;
+    border-bottom:1px solid #1f1f1f;position:relative;
+  }
+  .person-initial{color:#d4ff00;font-weight:900;font-size:5rem;line-height:1}
+  .person-dot{
+    position:absolute;bottom:.75rem;right:.75rem;
+    width:8px;height:8px;background:#d4ff00;border-radius:50%;
+  }
+  .person-info{padding:1.25rem 1.25rem 1.5rem}
+  .person-role{color:#444;font-size:.6875rem;font-family:monospace;margin-bottom:.25rem}
+  .person-name{color:#fff;font-weight:700;font-size:.9375rem;margin-bottom:.5rem}
+  .person-desc{color:#444;font-size:.75rem;line-height:1.5}
+
+  /* JOURNAL */
+  .journal-list{border-top:1px solid #1f1f1f}
+  .journal-row{
+    display:grid;grid-template-columns:1fr;gap:.75rem;
+    padding:2rem 0;border-bottom:1px solid #1f1f1f;
+    cursor:pointer;transition:background .2s;
+    padding-left:.75rem;padding-right:.75rem;
+    margin-left:-.75rem;margin-right:-.75rem;
+  }
+  @media(min-width:768px){.journal-row{grid-template-columns:150px 1fr 80px;gap:2rem}}
+  .journal-row:hover{background:#0d0d0d}
+  .journal-meta{display:flex;flex-direction:column;gap:.375rem}
+  .journal-date{color:#444;font-size:.75rem;font-family:monospace}
+  .journal-cat{color:#d4ff00;font-size:.6875rem;font-weight:600;letter-spacing:.1em}
+  .journal-title{
+    color:#fff;font-weight:700;font-size:1.1875rem;line-height:1.3;
+    margin-bottom:.375rem;transition:color .2s;
+  }
+  .journal-row:hover .journal-title{color:#d4ff00}
+  .journal-excerpt{color:#444;font-size:.875rem;line-height:1.55}
+  .journal-read{color:#444;font-size:.75rem;font-family:monospace;text-align:right}
+  @media(max-width:767px){.journal-read{text-align:left}}
+
+  /* CAREERS */
+  .roles-list{border-top:1px solid #1f1f1f}
+  .role-row{
+    display:grid;grid-template-columns:1fr;gap:1rem;
+    padding:2rem 0;border-bottom:1px solid #1f1f1f;
+    cursor:pointer;transition:background .2s;
+  }
+  @media(min-width:768px){.role-row{grid-template-columns:1fr 200px 100px}}
+  .role-row:hover{background:#0d0d0d}
+  .role-title{font-size:1.25rem;font-weight:900;color:#fff;margin-bottom:.5rem}
+  .role-title.hl{color:#d4ff00}
+  .role-desc{color:#444;font-size:.875rem;line-height:1.55;max-width:560px}
+  .role-meta{display:flex;flex-direction:column;gap:.5rem}
+  .role-meta-item{display:flex;align-items:center;gap:.5rem;color:#444;font-size:.875rem}
+  .role-apply{
+    display:flex;align-items:flex-start;justify-content:flex-end;
+    padding-top:.25rem;
+  }
+  .role-apply-btn{
+    display:flex;align-items:center;gap:.375rem;
+    color:#fff;font-weight:700;font-size:.6875rem;letter-spacing:.14em;
+    text-transform:uppercase;border-bottom:1px solid #fff;
+    padding-bottom:.125rem;transition:color .2s,border-color .2s;cursor:pointer;
+  }
+  .role-apply-btn:hover{color:#d4ff00;border-color:#d4ff00}
+  .perks-grid{
+    display:grid;grid-template-columns:1fr;
+    border:1px solid #1f1f1f;
+  }
+  @media(min-width:640px){.perks-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1024px){.perks-grid{grid-template-columns:repeat(3,1fr)}}
+  .perk-cell{
+    padding:2rem 2.25rem;border-bottom:1px solid #1f1f1f;
+    border-right:1px solid #1f1f1f;transition:background .2s;
+  }
+  @media(min-width:1024px){
+    .perk-cell:nth-child(3n){border-right:none}
+    .perk-cell:nth-last-child(-n+3){border-bottom:none}
+  }
+  @media(min-width:640px) and (max-width:1023px){
+    .perk-cell:nth-child(even){border-right:none}
+    .perk-cell:nth-last-child(-n+2){border-bottom:none}
+  }
+  @media(max-width:639px){.perk-cell{border-right:none}}
+  .perk-cell:hover{background:#0d0d0d}
+  .perk-num{font-size:.6875rem;font-weight:700;letter-spacing:.14em;color:#d4ff00;margin-bottom:1rem}
+  .perk-title{font-weight:700;font-size:1.0625rem;color:#fff;margin-bottom:.5rem}
+  .perk-desc{color:#444;font-size:.875rem;line-height:1.6}
+
+  /* CONTACT */
+  .contact-grid{display:grid;grid-template-columns:1fr;gap:2rem}
+  @media(min-width:1024px){.contact-grid{grid-template-columns:380px 1fr}}
+  .contact-card{border:1px solid #1f1f1f;padding:1.75rem}
+  .contact-card-icon{color:#d4ff00;margin-bottom:1rem}
+  .contact-card-label{font-size:.6875rem;font-weight:500;letter-spacing:.14em;color:#555;text-transform:uppercase;margin-bottom:.5rem}
+  .contact-card-value{font-weight:700;font-size:1rem;color:#fff}
+  .contact-card-detail{color:#555;font-size:.875rem;margin-top:.25rem}
+  .form-group{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.25rem}
+  .form-grid-2{display:grid;grid-template-columns:1fr;gap:1.25rem}
+  @media(min-width:600px){.form-grid-2{grid-template-columns:1fr 1fr}}
+  .form-label{font-size:.6875rem;font-weight:600;letter-spacing:.12em;color:#555;text-transform:uppercase}
+  .form-label .req{color:#d4ff00}
+  .form-input,.form-textarea,.form-select{
+    background:transparent;border:1px solid #1f1f1f;
+    color:#fff;font-family:'Barlow',sans-serif;font-size:.9375rem;
+    padding:.875rem 1rem;width:100%;outline:none;
+    transition:border-color .2s;
+  }
+  .form-input::placeholder,.form-textarea::placeholder{color:#333}
+  .form-input:focus,.form-textarea:focus,.form-select:focus{border-color:#d4ff00}
+  .form-textarea{resize:vertical;min-height:140px}
+  .form-select{
+    appearance:none;cursor:pointer;background:#0a0a0a;
+    background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 1rem center;
+  }
+  .form-select option{background:#111}
+  .form-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-top:1.5rem}
+  .form-disclaimer{color:#333;font-size:.75rem;max-width:300px}
+  .success-box{
+    border:1px solid #d4ff00;padding:3.5rem;
+    display:flex;flex-direction:column;align-items:flex-start;gap:1.5rem;
+    min-height:480px;justify-content:center;
+  }
+  .success-check{color:#d4ff00;font-size:3rem;font-weight:900}
+  .success-title{font-size:1.5rem;font-weight:900;color:#fff}
+  .success-sub{color:#555;font-size:.9375rem;line-height:1.6;max-width:380px}
+
+  /* PHONE MOCKUP */
+  .phone-mockup{
+    background:#1a1a2e;border-radius:24px;padding:1rem;
+    border:1px solid #2a2a4e;box-shadow:0 24px 60px rgba(0,0,0,.6);
+    width:160px;
+  }
+  .phone-screen-top{background:#0f3460;border-radius:16px;padding:.75rem;margin-bottom:.5rem}
+  .phone-bal{color:#fff;font-weight:700;font-size:.8125rem}
+  .phone-gain{color:#d4ff00;font-size:.6875rem;margin-top:.25rem}
+  .phone-coins{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;margin-top:.375rem}
+  .phone-coin{background:#0a0a1a;border-radius:.25rem;padding:.375rem .25rem;text-align:center}
+  .phone-coin-sym{color:#fff;font-size:.5625rem;font-weight:700}
+  .phone-coin-chg{color:#d4ff00;font-size:.5rem}
+
+  /* RESPONSIVE UTILS */
+  @media(max-width:768px){
+    .hide-mobile{display:none!important}
+    .disp-xl{font-size:clamp(2.5rem,9vw,3.5rem)}
+    .disp-lg{font-size:clamp(2rem,7vw,2.75rem)}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <div class="logo" onclick="showPage('home')">
+        <div class="logo-box"><span>F</span></div>
+        <span class="logo-name">forgee.</span>
+      </div>
+      <div class="nav-links">
+        <span class="nav-link" onclick="showPage('services')" id="nav-services">Services</span>
+        <span class="nav-link" onclick="showPage('work')" id="nav-work">Work</span>
+        <span class="nav-link" onclick="showPage('about')" id="nav-about">About</span>
+        <span class="nav-link" onclick="showPage('journal')" id="nav-journal">Journal</span>
+        <span class="nav-link" onclick="showPage('careers')" id="nav-careers">Careers</span>
+      </div>
+      <button class="btn-lime hide-mobile" onclick="showPage('contact')">START A PROJECT <span>↗</span></button>
+      <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <span class="mobile-menu-link" onclick="showPage('services');toggleMenu()">Services</span>
+  <span class="mobile-menu-link" onclick="showPage('work');toggleMenu()">Work</span>
+  <span class="mobile-menu-link" onclick="showPage('about');toggleMenu()">About</span>
+  <span class="mobile-menu-link" onclick="showPage('journal');toggleMenu()">Journal</span>
+  <span class="mobile-menu-link" onclick="showPage('careers');toggleMenu()">Careers</span>
+  <div style="margin-top:2rem">
+    <button class="btn-lime" onclick="showPage('contact');toggleMenu()">START A PROJECT ↗</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- HOME PAGE                                              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero" style="border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <p class="label" style="margin-bottom:2rem">/ MVP STUDIO · EST. 2021 · BERLIN · LISBON</p>
+          <h1 class="disp-xl hero-title">
+            We build the<br>
+            product your<br>
+            <span class="text-lime">deck promised.</span>
+          </h1>
+          <div class="hero-line"></div>
+          <p class="hero-sub">Forgee is a full-stack design and engineering studio for founders. We take ideas from napkin to live product in weeks, not quarters — and we stick around long enough for you to scale them.</p>
+          <div class="hero-ctas">
+            <button class="btn-lime" onclick="showPage('contact')">START A PROJECT <span>↗</span></button>
+            <button class="btn-outline" onclick="showPage('work')">SEE THE WORK <span>↓</span></button>
+          </div>
+        </div>
+        <div>
+          <div class="booking-card">
+            <div class="booking-label"><span class="booking-dot"></span>BOOKING Q2 2026</div>
+            <p class="booking-text">Two engagement slots open for new MVPs. Average kickoff: 9 days from intro call.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div style="border-bottom:1px solid #1f1f1f">
+    <div class="ticker-wrap">
+      <div class="ticker-inner">
+        <span class="ticker-item">Pacer<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Quill<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Foundry<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Northwind<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Atlas<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Lumen Health<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Crate<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Pacer<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Quill<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Foundry<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Northwind<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Atlas<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Lumen Health<span class="ticker-dot">·</span></span>
+        <span class="ticker-item">Crate<span class="ticker-dot">·</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <section class="section border-bottom">
+    <div class="container">
+      <div class="metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-val">47</div>
+          <p class="label">MVPs Shipped</p>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">11 wks</div>
+          <p class="label">Median Launch Time</p>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">$38M+</div>
+          <p class="label">Raised by Clients Post-Launch</p>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val">94%</div>
+          <p class="label">Repeat or Referral Business</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES PREVIEW -->
+  <section class="section border-bottom">
+    <div class="container">
+      <div class="svc-header">
+        <div>
+          <p class="label" style="margin-bottom:1.5rem">/ 02 — CAPABILITIES</p>
+          <h2 class="disp-lg">Everything between<br><span class="text-lime">idea</span> and <span class="text-lime">live.</span></h2>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:flex-end">
+          <p style="color:#666;font-size:.9375rem;line-height:1.65;margin-bottom:1.5rem;max-width:420px">We don't divide design and engineering. The same team that maps your problem ships your code, your infra, and the analytics that proves it worked.</p>
+          <span style="display:flex;align-items:center;gap:.5rem;color:#fff;font-weight:700;font-size:.875rem;cursor:pointer;transition:color .2s" onmouseover="this.style.color='#d4ff00'" onmouseout="this.style.color='#fff'" onclick="showPage('services')">All services ↗</span>
+        </div>
+      </div>
+      <div class="svc-grid">
+        <div class="svc-cell">
+          <div class="svc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+          <p class="svc-num">01 /</p>
+          <h3 class="svc-title">Discovery & UX Audit</h3>
+          <p class="svc-desc">One week to validate the idea. Workshops, user interviews, and a written bet.</p>
+        </div>
+        <div class="svc-cell">
+          <div class="svc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+          <p class="svc-num">02 /</p>
+          <h3 class="svc-title">UI/UX Design</h3>
+          <p class="svc-desc">Brand-grade product design. Interaction, motion, design system — built to ship.</p>
+        </div>
+        <div class="svc-cell">
+          <div class="svc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <p class="svc-num">03 /</p>
+          <h3 class="svc-title">Frontend Engineering</h3>
+          <p class="svc-desc">React, Next, TypeScript. Accessible, fast, and pixel-faithful to the design.</p>
+        </div>
+        <div class="svc-cell">
+          <div class="svc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+          <p class="svc-num">04 /</p>
+          <h3 class="svc-title">Backend & APIs</h3>
+          <p class="svc-desc">FastAPI, Node, Postgres, Mongo. Stripe, auth, infra — production-grade from day one.</p>
+        </div>
+        <div class="svc-cell">
+          <div class="svc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+          <p class="svc-num">05 /</p>
+          <h3 class="svc-title">DevOps & Launch</h3>
+          <p class="svc-desc">CI/CD, observability, on-call. We don't disappear at handoff — we keep you live.</p>
+        </div>
+        <div class="svc-cell lime-bg" onclick="showPage('contact')" style="cursor:pointer">
+          <div class="svc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <h3 class="svc-title" style="font-size:1.25rem;margin-top:1.5rem">Have a different problem?</h3>
+          <p class="svc-desc" style="margin-top:.625rem">Tell us what you're stuck on. We'll tell you straight if we're the right team.</p>
+          <p style="margin-top:1.5rem;font-size:.6875rem;font-weight:700;letter-spacing:.12em;color:#0a0a0a;display:flex;align-items:center;gap:.5rem">TALK TO A PARTNER ↗</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED WORK -->
+  <section class="section border-bottom">
+    <div class="container">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:3rem">
+        <div>
+          <p class="label" style="margin-bottom:1.5rem">/ 03 — FEATURED WORK</p>
+          <h2 class="disp-lg">Receipts, not<br>promises.</h2>
+        </div>
+        <span style="display:flex;align-items:center;gap:.5rem;color:#fff;font-weight:700;font-size:.875rem;cursor:pointer;white-space:nowrap" onmouseover="this.style.color='#d4ff00'" onmouseout="this.style.color='#fff'" onclick="showPage('work')">All case studies ↗</span>
+      </div>
+      <div class="work-card">
+        <div class="work-visual" style="background:#0f0f1e">
+          <div class="phone-mockup">
+            <div class="phone-screen-top">
+              <div class="phone-bal">$87,129.99</div>
+              <div class="phone-gain">+12.4% ↑</div>
+            </div>
+            <div class="phone-coins">
+              <div class="phone-coin"><div class="phone-coin-sym">BTC</div><div class="phone-coin-chg">+3.2%</div></div>
+              <div class="phone-coin"><div class="phone-coin-sym">ETH</div><div class="phone-coin-chg">-1.1%</div></div>
+              <div class="phone-coin"><div class="phone-coin-sym">SOL</div><div class="phone-coin-chg">+8.4%</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="work-info">
+          <div>
+            <span class="tag-pill">Fintech / SaaS</span>
+            <span style="color:#555;font-size:.875rem">Northwind Capital</span>
+            <h3 class="disp-sm" style="margin-top:1.25rem;margin-bottom:2rem">We took a regulated investing MVP from spreadsheet to seed in 11 weeks.</h3>
+          </div>
+          <div class="work-outcome">
+            <div>
+              <p class="label">OUTCOME</p>
+              <p class="text-lime" style="font-weight:700;font-size:.9375rem;margin-top:.375rem">$2.1M seed round closed post-launch</p>
+            </div>
+            <div class="outcome-arrow" onclick="showPage('work')">↗</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section border-bottom">
+    <div class="container">
+      <p class="label" style="margin-bottom:2.5rem">/ 04 — SAID ABOUT US</p>
+      <div class="testi-grid">
+        <div class="testi-cell">
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Forgee operated like an internal team. They didn't ship features — they shipped the company.</p>
+          <hr class="testi-divider">
+          <p class="testi-name">Maya Okafor</p>
+          <p class="testi-role">CEO, Northwind Capital</p>
+        </div>
+        <div class="testi-cell">
+          <div class="testi-quote">"</div>
+          <p class="testi-text">We compared 6 studios. Forgee was the only one that pushed back on our brief — and we were right to listen.</p>
+          <hr class="testi-divider">
+          <p class="testi-name">Henrik Sørensen</p>
+          <p class="testi-role">Founder, Atlas Ops</p>
+        </div>
+        <div class="testi-cell">
+          <div class="testi-quote">"</div>
+          <p class="testi-text">It's the first tool I've used in 12 years that didn't slow me down.</p>
+          <hr class="testi-divider">
+          <p class="testi-name">Dr. Aria Bennett</p>
+          <p class="testi-role">Lead Clinician, Lumen Health</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW WE WORK -->
+  <section class="section border-bottom">
+    <div class="container">
+      <p class="label" style="margin-bottom:1.5rem">/ 05 — HOW WE WORK</p>
+      <h2 class="disp-lg" style="margin-bottom:3.5rem">Six steps,<br>zero theatre.</h2>
+      <div class="process-grid">
+        <div class="process-cell"><p class="process-num">01</p><h3 class="process-title">Inquiry</h3><p class="process-desc">30-min call. We listen, you talk.</p></div>
+        <div class="process-cell"><p class="process-num">02</p><h3 class="process-title">Discovery</h3><p class="process-desc">1 week sprint. We define the bet.</p></div>
+        <div class="process-cell"><p class="process-num">03</p><h3 class="process-title">Proposal</h3><p class="process-desc">Fixed scope, fixed price, fixed date.</p></div>
+        <div class="process-cell"><p class="process-num">04</p><h3 class="process-title">Build</h3><p class="process-desc">Two-week sprints, demos every Friday.</p></div>
+        <div class="process-cell"><p class="process-num">05</p><h3 class="process-title">Launch</h3><p class="process-desc">We ship to production, with you.</p></div>
+        <div class="process-cell" style="border-right:none"><p class="process-num">06</p><h3 class="process-title">Support</h3><p class="process-desc">Retainer, scaling, or graceful handoff.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-box">
+        <div class="cta-circle1"></div>
+        <div class="cta-circle2"></div>
+        <p class="cta-label">/ READY WHEN YOU ARE</p>
+        <h2 class="disp-md cta-title">Tell us the hardest part of<br>your idea.</h2>
+        <p class="cta-sub">We reply within 24 hours. No discovery fee for the first call. No NDA paperwork until you want one.</p>
+        <button class="btn-dark" onclick="showPage('contact')">START A PROJECT ↗</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /home -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SERVICES PAGE                                          -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-services">
+
+  <section style="padding-top:8rem;padding-bottom:5rem;border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <p class="label" style="margin-bottom:2rem">/ SERVICES</p>
+      <h1 class="disp-xl">From discovery<br>to <span class="text-lime">live in production</span><br>— one team.</h1>
+      <p style="color:#555;font-size:.9375rem;line-height:1.65;margin-top:2rem;max-width:520px">No subcontractors, no design-then-throw-it-over-the-wall. The people who research your problem are the same ones writing the migrations on launch night.</p>
+    </div>
+  </section>
+
+  <section class="section border-bottom">
+    <div class="container">
+      <div class="svc-cards-grid">
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">PHASE 01</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">Discovery & UX Audit</h2>
+          <p class="svc-card-desc">We start where you're stuck. One week of structured workshops, user research, and competitive teardowns. You walk out with a written bet, a scope you can defend, and a roadmap that fits your runway.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Stakeholder & user interviews</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Problem statement & success metrics</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Lo-fi flows + tech approach</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Fixed scope & quote</span></div>
+        </div>
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">PHASE 02</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">UI/UX & Brand Design</h2>
+          <p class="svc-card-desc">Brand-grade product design that doesn't feel like an agency template. We build a system — typography, motion, components — that survives your scale, not just your launch screenshot.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Brand identity (if needed)</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Design system in Figma</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">End-to-end product UI</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Interaction & motion specs</span></div>
+        </div>
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">PHASE 03</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">Frontend Engineering</h2>
+          <p class="svc-card-desc">React, Next.js, TypeScript. Pixel-faithful to design, accessible by default, fast everywhere. We don't ship 'I'll fix it later' tech debt — we ship code your future hires will respect.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Production React/Next.js app</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">WCAG AA accessibility</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Lighthouse 95+ on mobile</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Component-level Storybook</span></div>
+        </div>
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">PHASE 04</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">Backend & APIs</h2>
+          <p class="svc-card-desc">FastAPI, Node, Postgres, MongoDB. Auth, payments, third-party integrations, AI pipelines. We design APIs your future engineering team will adopt, not rip out.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">REST + typed clients</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Auth, billing, file storage</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Background jobs & queues</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Test coverage on critical paths</span></div>
+        </div>
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">PHASE 05</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">DevOps & Launch</h2>
+          <p class="svc-card-desc">We get you live and keep you live. CI/CD, observability, on-call rotations, and the boring infra documents that make audits easy. No 'works on my machine'.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">CI/CD pipeline</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Logging, metrics, alerting</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Runbook + incident playbook</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Cost & scaling plan</span></div>
+        </div>
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">OPTIONAL</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">Product analytics & growth</h2>
+          <p class="svc-card-desc">Tracking plan, dashboards, and the early experiments that turn beta users into a graph that actually goes up. We instrument what matters and ignore the vanity.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Tracking plan & schema</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Mixpanel / PostHog setup</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Activation experiments</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Weekly metrics review</span></div>
+        </div>
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">OPTIONAL</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">AI features, sensibly</h2>
+          <p class="svc-card-desc">If LLMs solve your problem, we build them in. If they don't, we'll tell you. We've shipped agents, RAG pipelines, and AI-assisted ops — none of them as a marketing prop.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Model selection & evals</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">RAG / agents / tool-use</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Cost guardrails</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Human-in-the-loop UX</span></div>
+        </div>
+
+        <div class="svc-card">
+          <div class="svc-card-header">
+            <span class="svc-card-phase">ONGOING</span>
+            <div style="color:#d4ff00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          </div>
+          <h2 class="svc-card-title">Embedded retainer</h2>
+          <p class="svc-card-desc">Some founders want a launch. Others want a team. After v1, we can stay embedded — same humans, same Slack, predictable monthly capacity.</p>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Dedicated squad</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Two-week sprints</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Quarterly OKRs</span></div>
+          <div class="svc-deliverable"><span class="svc-arrow">→</span><span class="svc-deliv-text">Graceful handoff plan</span></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section border-bottom">
+    <div class="container">
+      <div class="pricing-grid">
+        <div>
+          <p class="label" style="margin-bottom:2rem">/ PRICING POSTURE</p>
+          <h2 class="disp-md">Quote-based.<br><span class="text-lime">No surprises.</span></h2>
+        </div>
+        <div>
+          <div class="pricing-table" style="margin-bottom:2rem">
+            <div class="pricing-row">
+              <span class="pricing-name">Discovery sprint</span>
+              <span class="pricing-price">From €6,500 — fixed</span>
+              <span class="pricing-note">1 week. Refundable against the build.</span>
+            </div>
+            <div class="pricing-row">
+              <span class="pricing-name">MVP build</span>
+              <span class="pricing-price">€48k – €120k</span>
+              <span class="pricing-note">Most engagements ship in 8–14 weeks.</span>
+            </div>
+            <div class="pricing-row">
+              <span class="pricing-name">Embedded retainer</span>
+              <span class="pricing-price">From €18k / month</span>
+              <span class="pricing-note">Squad of 2–4, two-week sprints.</span>
+            </div>
+            <div class="pricing-row">
+              <span class="pricing-name">Equity arrangements</span>
+              <span class="pricing-price">Selective</span>
+              <span class="pricing-note">Cash + small equity for missions we believe in.</span>
+            </div>
+          </div>
+          <button class="btn-lime" onclick="showPage('contact')">GET A CUSTOM QUOTE ↗</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-box">
+        <div class="cta-circle1"></div><div class="cta-circle2"></div>
+        <p class="cta-label">/ READY WHEN YOU ARE</p>
+        <h2 class="disp-md cta-title">Tell us the hardest part of<br>your idea.</h2>
+        <p class="cta-sub">We reply within 24 hours. No discovery fee for the first call. No NDA paperwork until you want one.</p>
+        <button class="btn-dark" onclick="showPage('contact')">START A PROJECT ↗</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /services -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- WORK PAGE                                              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-work">
+
+  <section style="padding-top:8rem;padding-bottom:5rem;border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <p class="label" style="margin-bottom:2rem">/ SELECTED WORK</p>
+      <h1 class="disp-xl">Receipts from<br>the <span class="text-lime">last 24 months.</span></h1>
+      <p style="color:#555;font-size:.9375rem;line-height:1.65;margin-top:2rem;max-width:520px">A few of the products we've shipped with founders, operators, and clinical teams. Some launched into noise; others into quiet, well-funded niches. All are still live.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="work-projects">
+
+        <div class="work-project">
+          <div class="work-proj-inner">
+            <div class="work-proj-visual" style="background:#0f0f1e">
+              <span class="work-proj-tag">Fintech / SaaS</span>
+              <div class="phone-mockup">
+                <div class="phone-screen-top">
+                  <div class="phone-bal">$87,129.99</div>
+                  <div class="phone-gain">+12.4% ↑</div>
+                </div>
+                <div class="phone-coins">
+                  <div class="phone-coin"><div class="phone-coin-sym">BTC</div><div class="phone-coin-chg">+3.2%</div></div>
+                  <div class="phone-coin"><div class="phone-coin-sym">ETH</div><div class="phone-coin-chg">-1.1%</div></div>
+                  <div class="phone-coin"><div class="phone-coin-sym">SOL</div><div class="phone-coin-chg">+8.4%</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="work-proj-info">
+              <div>
+                <p class="work-client">Northwind Capital · 11 weeks</p>
+                <h2 class="work-proj-title">Northwind — From spreadsheet to scaling fintech</h2>
+                <p class="work-proj-desc">We shipped a regulated investing MVP in 11 weeks. Stripe, Auth0, full compliance.</p>
+                <div class="work-stack">
+                  <span class="stack-tag">React</span><span class="stack-tag">FastAPI</span><span class="stack-tag">Postgres</span><span class="stack-tag">Stripe</span>
+                </div>
+              </div>
+              <div class="work-proj-outcome">
+                <p class="label">OUTCOME</p>
+                <p class="work-outcome-val">$2.1M seed round closed post-launch</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="work-project">
+          <div class="work-proj-inner">
+            <div class="work-proj-visual" style="background:#0e1a1a">
+              <span class="work-proj-tag">Healthtech</span>
+              <div style="background:#f0f0ee;border-radius:12px;padding:1rem;width:160px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+                <div style="background:#e8332a;border-radius:8px;padding:.625rem;margin-bottom:.625rem">
+                  <div style="color:#fff;font-size:.6875rem;font-weight:700">Patient Triage</div>
+                  <div style="color:rgba(255,255,255,.7);font-size:.5625rem;margin-top:.2rem">Priority Queue Active</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:.375rem">
+                  <div style="display:flex;align-items:center;gap:.5rem"><div style="width:6px;height:6px;border-radius:50%;background:#ef4444;flex-shrink:0"></div><span style="color:#333;font-size:.5625rem">Critical · Room 4</span></div>
+                  <div style="display:flex;align-items:center;gap:.5rem"><div style="width:6px;height:6px;border-radius:50%;background:#f97316;flex-shrink:0"></div><span style="color:#333;font-size:.5625rem">Urgent · Room 7</span></div>
+                  <div style="display:flex;align-items:center;gap:.5rem"><div style="width:6px;height:6px;border-radius:50%;background:#22c55e;flex-shrink:0"></div><span style="color:#333;font-size:.5625rem">Standard · Waiting</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="work-proj-info">
+              <div>
+                <p class="work-client">Lumen Health · 16 weeks</p>
+                <h2 class="work-proj-title">Lumen Health — Rebuilding a clinical workflow tool</h2>
+                <p class="work-proj-desc">A clinician-grade patient triage app, redesigned from scratch for HIPAA compliance.</p>
+                <div class="work-stack">
+                  <span class="stack-tag">Next.js</span><span class="stack-tag">Node</span><span class="stack-tag">MongoDB</span><span class="stack-tag">HIPAA infra</span>
+                </div>
+              </div>
+              <div class="work-proj-outcome">
+                <p class="label">OUTCOME</p>
+                <p class="work-outcome-val">3,200 active clinicians in 90 days</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="work-project">
+          <div class="work-proj-inner">
+            <div class="work-proj-visual" style="background:#0f1a0f">
+              <span class="work-proj-tag">B2B SaaS</span>
+              <div style="background:#1a1a1a;border-radius:12px;padding:1rem;border:1px solid #2a2a2a;width:180px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem">
+                  <span style="color:#d4ff00;font-size:.5625rem;font-weight:700;letter-spacing:.1em">ATLAS OPS</span>
+                  <div style="width:7px;height:7px;background:#d4ff00;border-radius:50%"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:.5rem">
+                  <div style="display:flex;align-items:center;gap:.5rem"><div style="width:7px;height:7px;border:1px solid #d4ff00;border-radius:2px"></div><span style="color:#666;font-size:.5625rem;flex:1">Sprint 12</span><div style="height:2px;border-radius:1px;background:#d4ff00;width:60%"></div></div>
+                  <div style="display:flex;align-items:center;gap:.5rem"><div style="width:7px;height:7px;border:1px solid #555;border-radius:2px"></div><span style="color:#666;font-size:.5625rem;flex:1">Design Review</span><div style="height:2px;border-radius:1px;background:rgba(212,255,0,.5);width:35%"></div></div>
+                  <div style="display:flex;align-items:center;gap:.5rem"><div style="width:7px;height:7px;border:1px solid #333;border-radius:2px"></div><span style="color:#444;font-size:.5625rem;flex:1">Infra Audit</span><div style="height:2px;border-radius:1px;background:#222;width:15%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="work-proj-info">
+              <div>
+                <p class="work-client">Atlas Ops · 8 weeks</p>
+                <h2 class="work-proj-title">Atlas — Operations platform for distributed teams</h2>
+                <p class="work-proj-desc">End-to-end team coordination software built for speed, shipped in 8 weeks flat.</p>
+                <div class="work-stack">
+                  <span class="stack-tag">React</span><span class="stack-tag">FastAPI</span><span class="stack-tag">Redis</span><span class="stack-tag">WebSockets</span>
+                </div>
+              </div>
+              <div class="work-proj-outcome">
+                <p class="label">OUTCOME</p>
+                <p class="work-outcome-val">€1.4M pre-seed, 40+ enterprise pilots</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="work-project">
+          <div class="work-proj-inner">
+            <div class="work-proj-visual" style="background:#1a120a">
+              <span class="work-proj-tag">Consumer / Marketplace</span>
+              <div style="background:#1a1005;border-radius:12px;padding:1rem;border:1px solid #3a2a10;width:180px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+                <div style="background:#d4a017;border-radius:8px;padding:.5rem;margin-bottom:.625rem">
+                  <div style="color:#0a0a0a;font-weight:700;font-size:.625rem;letter-spacing:.05em">FOUNDRY MARKET</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.375rem">
+                  <div style="background:#0a0a00;border-radius:.25rem;padding:.5rem;text-align:center"><div style="color:#d4a017;font-size:.5rem">CNC Milling</div></div>
+                  <div style="background:#0a0a00;border-radius:.25rem;padding:.5rem;text-align:center"><div style="color:#d4a017;font-size:.5rem">PCB Fab</div></div>
+                  <div style="background:#0a0a00;border-radius:.25rem;padding:.5rem;text-align:center"><div style="color:#d4a017;font-size:.5rem">3D Print</div></div>
+                  <div style="background:#0a0a00;border-radius:.25rem;padding:.5rem;text-align:center"><div style="color:#d4a017;font-size:.5rem">Casting</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="work-proj-info">
+              <div>
+                <p class="work-client">Foundry · 14 weeks</p>
+                <h2 class="work-proj-title">Foundry — Marketplace for hardware makers</h2>
+                <p class="work-proj-desc">Two-sided marketplace connecting hardware startups with manufacturing partners.</p>
+                <div class="work-stack">
+                  <span class="stack-tag">Next.js</span><span class="stack-tag">Stripe Connect</span><span class="stack-tag">Postgres</span><span class="stack-tag">Algolia</span>
+                </div>
+              </div>
+              <div class="work-proj-outcome">
+                <p class="label">OUTCOME</p>
+                <p class="work-outcome-val">€120k GMV in first 60 days post-launch</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-box">
+        <div class="cta-circle1"></div><div class="cta-circle2"></div>
+        <p class="cta-label">/ START A PROJECT</p>
+        <h2 class="disp-md cta-title">Your product could<br>be next.</h2>
+        <p class="cta-sub">We take on 4–6 projects per year. Tell us yours.</p>
+        <button class="btn-dark" onclick="showPage('contact')">START A PROJECT ↗</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /work -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- ABOUT PAGE                                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-about">
+
+  <section style="padding-top:8rem;padding-bottom:5rem;border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <p class="label" style="margin-bottom:2rem">/ ABOUT FORGEE</p>
+      <h1 class="disp-xl">A small studio<br>with a <span class="text-lime">narrow opinion</span><br>about how products<br>should get built.</h1>
+    </div>
+  </section>
+
+  <section class="section border-bottom">
+    <div class="container">
+      <div class="story-grid">
+        <div>
+          <p class="label" style="margin-bottom:2rem">/ THE STORY</p>
+          <h2 class="disp-sm">Forgee started in a coworking space in Berlin in 2021.</h2>
+        </div>
+        <div class="story-text" style="padding-top:3.5rem">
+          <p>We were tired of two patterns. The first: enterprise studios billing ten months to ship what should be a six-week MVP. The second: freelance teams that vanished the day before launch.</p>
+          <p>So we built the team we wished existed. Senior generalists. Fixed scope, fixed price. The same humans from kickoff to production. No subcontracting, no design-then-throw-it-over-the-wall, no "I'll fix it later".</p>
+          <p>Today we're nine people across Berlin and Lisbon. We work with founders, operators, and a handful of corporate innovation teams who somehow managed to keep their fight intact.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-bottom">
+    <div class="container">
+      <p class="label" style="margin-bottom:1.5rem">/ HOW WE OPERATE</p>
+      <h2 class="disp-lg" style="margin-bottom:3.5rem">Four things we<br>refuse to negotiate.</h2>
+      <div class="principles-grid">
+        <div class="principle-cell">
+          <p class="principle-num">01 /</p>
+          <h3 class="principle-title">Bet, don't roadmap</h3>
+          <p class="principle-desc">We commit to one bet at a time. If we can't articulate the bet, we shouldn't be building it.</p>
+        </div>
+        <div class="principle-cell">
+          <p class="principle-num">02 /</p>
+          <h3 class="principle-title">Same humans, end-to-end</h3>
+          <p class="principle-desc">The person who scopes you ships you. No project-manager telephone game.</p>
+        </div>
+        <div class="principle-cell">
+          <p class="principle-num">03 /</p>
+          <h3 class="principle-title">Honest about cost</h3>
+          <p class="principle-desc">Fixed price, fixed scope. Change requests get re-quoted in writing — never silently absorbed.</p>
+        </div>
+        <div class="principle-cell">
+          <p class="principle-num">04 /</p>
+          <h3 class="principle-title">Production-grade by default</h3>
+          <p class="principle-desc">Every line of code we ship runs in production for someone. No throwaway demos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-bottom">
+    <div class="container">
+      <p class="label" style="margin-bottom:1.5rem">/ THE PEOPLE</p>
+      <h2 class="disp-lg" style="margin-bottom:3.5rem">Nine humans.<br>Zero account managers.</h2>
+      <div class="people-grid">
+        <div class="person-card">
+          <div class="person-photo"><span class="person-initial">I</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">Founder · Product Lead</p><p class="person-name">Iva Petersen</p><p class="person-desc">Ex-design lead at two YC-backed startups. Believes the best PRD is a working prototype.</p></div>
+        </div>
+        <div class="person-card">
+          <div class="person-photo"><span class="person-initial">T</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">Founding Engineer</p><p class="person-name">Theo Marsh</p><p class="person-desc">Ten years in fintech infra. Will quietly delete your over-architected diagram and ship instead.</p></div>
+        </div>
+        <div class="person-card">
+          <div class="person-photo"><span class="person-initial">Y</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">Design Director</p><p class="person-name">Yara Demir</p><p class="person-desc">Brand systems, product UI, and the unfair amount of motion polish on every shipped page.</p></div>
+        </div>
+        <div class="person-card">
+          <div class="person-photo"><span class="person-initial">J</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">Backend Lead</p><p class="person-name">Jonas Wirth</p><p class="person-desc">FastAPI, Node, and a deep dislike of premature microservices.</p></div>
+        </div>
+        <div class="person-card">
+          <div class="person-photo"><span class="person-initial">S</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">Senior Engineer</p><p class="person-name">Sara Kim</p><p class="person-desc">TypeScript, infrastructure, and making CI/CD so boring it never fails at 2am.</p></div>
+        </div>
+        <div class="person-card">
+          <div class="person-photo"><span class="person-initial">R</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">Product Designer</p><p class="person-name">Rami Azar</p><p class="person-desc">Motion, accessibility, and the conviction that mobile-first is the only way.</p></div>
+        </div>
+        <div class="person-card">
+          <div class="person-photo"><span class="person-initial">E</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">Full-Stack Engineer</p><p class="person-name">Elena Volkov</p><p class="person-desc">From RAG pipelines to payment integrations. Rarely impressed by hype, usually right.</p></div>
+        </div>
+        <div class="person-card" style="border-right:none">
+          <div class="person-photo"><span class="person-initial">L</span><div class="person-dot"></div></div>
+          <div class="person-info"><p class="person-role">DevOps Lead</p><p class="person-name">Luca Ferretti</p><p class="person-desc">Infra at scale. Keeps the lights on and the costs honest.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-box">
+        <div class="cta-circle1"></div><div class="cta-circle2"></div>
+        <p class="cta-label">/ WORK WITH US</p>
+        <h2 class="disp-md cta-title">Think we're<br>the right fit?</h2>
+        <p class="cta-sub">Tell us about your project. We'll be straight with you.</p>
+        <button class="btn-dark" onclick="showPage('contact')">START A PROJECT ↗</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /about -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- JOURNAL PAGE                                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-journal">
+
+  <section style="padding-top:8rem;padding-bottom:5rem;border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <p class="label" style="margin-bottom:2rem">/ JOURNAL</p>
+      <h1 class="disp-xl">Notes from<br>the <span class="text-lime">build floor.</span></h1>
+      <p style="color:#555;font-size:.9375rem;line-height:1.65;margin-top:2rem;max-width:500px">Honest writing about MVPs, design, engineering, and the parts of agency life that don't make the LinkedIn highlight reel.</p>
+    </div>
+  </section>
+
+  <section class="section border-bottom">
+    <div class="container">
+      <div class="journal-list">
+
+        <div class="journal-row" onclick="showJournalPost('mvp-cost-2026')">
+          <div class="journal-meta"><span class="journal-date">14 Jan 2026</span><span class="journal-cat">Strategy</span></div>
+          <div><h2 class="journal-title">What an MVP actually costs in 2026</h2><p class="journal-excerpt">We broke down 23 of our last engagements. Here's what early-stage founders can really expect.</p></div>
+          <div class="journal-read">8 min</div>
+        </div>
+
+        <div class="journal-row" onclick="showJournalPost('founder-led-design')">
+          <div class="journal-meta"><span class="journal-date">22 Dec 2025</span><span class="journal-cat">Design</span></div>
+          <div><h2 class="journal-title">Founder-led design beats committee design every time</h2><p class="journal-excerpt">Why the best early product decisions come from founders sitting next to designers, not from steering committees.</p></div>
+          <div class="journal-read">6 min</div>
+        </div>
+
+        <div class="journal-row" onclick="showJournalPost('regulated-11-weeks')">
+          <div class="journal-meta"><span class="journal-date">30 Nov 2025</span><span class="journal-cat">Engineering</span></div>
+          <div><h2 class="journal-title">How we ship regulated products in 11 weeks</h2><p class="journal-excerpt">A breakdown of our sprint cadence, and the rituals we drop when speed is non-negotiable.</p></div>
+          <div class="journal-read">11 min</div>
+        </div>
+
+        <div class="journal-row" onclick="showJournalPost('kill-roadmap')">
+          <div class="journal-meta"><span class="journal-date">18 Oct 2025</span><span class="journal-cat">Product</span></div>
+          <div><h2 class="journal-title">Kill the roadmap, keep the bet</h2><p class="journal-excerpt">Roadmaps lie. Bets force you to be honest about what you actually believe.</p></div>
+          <div class="journal-read">5 min</div>
+        </div>
+
+        <div class="journal-row" onclick="showJournalPost('fastapi-2025')">
+          <div class="journal-meta"><span class="journal-date">4 Sep 2025</span><span class="journal-cat">Engineering</span></div>
+          <div><h2 class="journal-title">Why we still use FastAPI in 2025</h2><p class="journal-excerpt">Everyone's moving to Rust. We're not. Here's the boring, practical reason we stick with what ships.</p></div>
+          <div class="journal-read">7 min</div>
+        </div>
+
+        <div class="journal-row" onclick="showJournalPost('discovery-sprint')">
+          <div class="journal-meta"><span class="journal-date">12 Aug 2025</span><span class="journal-cat">Strategy</span></div>
+          <div><h2 class="journal-title">The discovery sprint isn't a sales pitch</h2><p class="journal-excerpt">We've started terminating engagements during discovery. Here's how we know when to pull the plug.</p></div>
+          <div class="journal-read">9 min</div>
+        </div>
+
+        <div class="journal-row" onclick="showJournalPost('design-systems')">
+          <div class="journal-meta"><span class="journal-date">30 Jul 2025</span><span class="journal-cat">Design</span></div>
+          <div><h2 class="journal-title">Design systems for startups that don't have time for design systems</h2><p class="journal-excerpt">The minimum viable design system. What you actually need in week one.</p></div>
+          <div class="journal-read">6 min</div>
+        </div>
+
+        <div class="journal-row" onclick="showJournalPost('shipping-before-ready')" style="border-bottom:none">
+          <div class="journal-meta"><span class="journal-date">15 Jun 2025</span><span class="journal-cat">Product</span></div>
+          <div><h2 class="journal-title">On shipping before you're ready</h2><p class="journal-excerpt">We pushed Northwind to market 3 weeks before they felt ready. Here's what happened.</p></div>
+          <div class="journal-read">4 min</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-box">
+        <div class="cta-circle1"></div><div class="cta-circle2"></div>
+        <p class="cta-label">/ STAY UPDATED</p>
+        <h2 class="disp-md cta-title">Tired of content<br>marketing?</h2>
+        <p class="cta-sub">We write when we have something to say. No newsletter cadence theatre.</p>
+        <button class="btn-dark" onclick="showPage('contact')">START A PROJECT ↗</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /journal -->
+
+<!-- JOURNAL POST PAGE -->
+<div class="page" id="page-journal-post">
+  <section style="padding-top:8rem;padding-bottom:4rem;border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+        <span style="color:#555;font-size:.875rem;cursor:pointer;transition:color .2s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#555'" onclick="showPage('journal')">← Journal</span>
+        <span style="color:#1f1f1f">|</span>
+        <span class="label-lime" id="post-cat"></span>
+      </div>
+      <div style="max-width:720px">
+        <h1 class="disp-md" id="post-title" style="margin-bottom:1.5rem"></h1>
+        <div style="display:flex;gap:2rem;color:#444;font-size:.8125rem;font-family:monospace">
+          <span id="post-date"></span>
+          <span id="post-read"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div style="max-width:660px" id="post-body"></div>
+      <div style="margin-top:5rem;padding-top:2.5rem;border-top:1px solid #1f1f1f;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center">
+        <button class="btn-outline" onclick="showPage('journal')">← All posts</button>
+        <button class="btn-lime" onclick="showPage('contact')">START A PROJECT ↗</button>
+      </div>
+    </div>
+  </section>
+</div><!-- /journal-post -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CAREERS PAGE                                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-careers">
+
+  <section style="padding-top:8rem;padding-bottom:5rem;border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <p class="label" style="margin-bottom:2rem">/ CAREERS</p>
+      <h1 class="disp-xl">Build with<br><span class="text-lime">people who give a<br>damn.</span></h1>
+      <p style="color:#555;font-size:.9375rem;line-height:1.65;margin-top:2rem;max-width:520px">We hire generalists who can lead an engagement end-to-end and still write the migration. Small team, real ownership, no agency theatre.</p>
+    </div>
+  </section>
+
+  <section class="section border-bottom">
+    <div class="container">
+      <p class="label" style="margin-bottom:2.5rem">/ OPEN ROLES</p>
+      <div class="roles-list">
+
+        <div class="role-row">
+          <div>
+            <h3 class="role-title">Senior Product Engineer (Full-stack)</h3>
+            <p class="role-desc">Ship end-to-end across React, FastAPI, and infra. You'll lead one engagement at a time, end-to-end.</p>
+          </div>
+          <div class="role-meta">
+            <div class="role-meta-item">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Remote (EU)
+            </div>
+            <div class="role-meta-item">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Full-time
+            </div>
+          </div>
+          <div class="role-apply"><span class="role-apply-btn" onclick="showPage('contact')">APPLY ↗</span></div>
+        </div>
+
+        <div class="role-row">
+          <div>
+            <h3 class="role-title hl">Senior Product Designer</h3>
+            <p class="role-desc">Brand-grade product design, motion, and design systems. You'll co-lead engagements with an engineer.</p>
+          </div>
+          <div class="role-meta">
+            <div class="role-meta-item">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Berlin or Lisbon
+            </div>
+            <div class="role-meta-item">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Full-time
+            </div>
+          </div>
+          <div class="role-apply"><span class="role-apply-btn" onclick="showPage('contact')">APPLY ↗</span></div>
+        </div>
+
+        <div class="role-row" style="border-bottom:1px solid #1f1f1f">
+          <div>
+            <h3 class="role-title">Engineering Generalist (mid-level)</h3>
+            <p class="role-desc">Comfortable in TypeScript and Python. You'll pair with seniors on shipping production features fast.</p>
+          </div>
+          <div class="role-meta">
+            <div class="role-meta-item">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Remote (EU)
+            </div>
+            <div class="role-meta-item">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Full-time
+            </div>
+          </div>
+          <div class="role-apply"><span class="role-apply-btn" onclick="showPage('contact')">APPLY ↗</span></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-bottom">
+    <div class="container">
+      <p class="label" style="margin-bottom:1.5rem">/ HOW WE TREAT PEOPLE</p>
+      <h2 class="disp-lg" style="margin-bottom:3.5rem">Six things that<br>aren't on the careers<br>stock-photo page.</h2>
+      <div class="perks-grid">
+        <div class="perk-cell"><p class="perk-num">01 /</p><h3 class="perk-title">Real ownership</h3><p class="perk-desc">You lead engagements, not Jira tickets. We trust you to make calls.</p></div>
+        <div class="perk-cell"><p class="perk-num">02 /</p><h3 class="perk-title">Honest hours</h3><p class="perk-desc">We don't do sprints by martyrdom. The work is hard enough — the schedule shouldn't be.</p></div>
+        <div class="perk-cell"><p class="perk-num">03 /</p><h3 class="perk-title">Tooling budget</h3><p class="perk-desc">€2k a year for whatever makes you faster, no approvals.</p></div>
+        <div class="perk-cell"><p class="perk-num">04 /</p><h3 class="perk-title">Quarterly retreats</h3><p class="perk-desc">Four times a year, the whole team gets together somewhere good.</p></div>
+        <div class="perk-cell"><p class="perk-num">05 /</p><h3 class="perk-title">Profit share</h3><p class="perk-desc">When the studio has a good year, the team has a good year. Clearly documented.</p></div>
+        <div class="perk-cell"><p class="perk-num">06 /</p><h3 class="perk-title">Time to think</h3><p class="perk-desc">Every 6th week is a 'no-client' week. You ship internal work, learn, or rest.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-box">
+        <div class="cta-circle1"></div><div class="cta-circle2"></div>
+        <p class="cta-label">/ NOT SEEING YOUR ROLE?</p>
+        <h2 class="disp-md cta-title">Send us what you'd<br>build here.</h2>
+        <p class="cta-sub">We sometimes create roles for people who make a compelling case. hello@forgee.studio</p>
+        <button class="btn-dark" onclick="showPage('contact')">GET IN TOUCH ↗</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /careers -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CONTACT PAGE                                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+
+  <section style="padding-top:8rem;padding-bottom:5rem;border-bottom:1px solid #1f1f1f">
+    <div class="container">
+      <p class="label" style="margin-bottom:2rem">/ CONTACT</p>
+      <h1 class="disp-xl">Tell us about<br>the <span class="text-lime">thing</span> you're trying<br>to ship.</h1>
+      <p style="color:#555;font-size:.9375rem;line-height:1.65;margin-top:2rem;max-width:520px">Drop a few sentences below. A founder reads every message. We reply within one business day with either a meeting link or an honest "we're not the right team."</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="contact-grid">
+
+        <!-- Left info cards -->
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="contact-card">
+            <div class="contact-card-icon">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="#d4ff00" stroke-width="1.5"><rect x=".5" y=".5" width="19" height="15" rx="1.5"/><path d="M1 1l9 8 9-8"/></svg>
+            </div>
+            <p class="contact-card-label">EMAIL US</p>
+            <p class="contact-card-value">hello@forgee.studio</p>
+          </div>
+          <div class="contact-card">
+            <div class="contact-card-icon">
+              <svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="#d4ff00" stroke-width="1.5"><path d="M8 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M8 0C5.24 0 3 2.24 3 5c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5z"/></svg>
+            </div>
+            <p class="contact-card-label">FIND US</p>
+            <p class="contact-card-value">Berlin · Lisbon</p>
+            <p class="contact-card-detail">Remote-first, EU & US hours</p>
+          </div>
+          <div class="contact-card">
+            <div class="contact-card-icon">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#d4ff00" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><polyline points="10 5 10 10 14 13"/></svg>
+            </div>
+            <p class="contact-card-label">RESPONSE TIME</p>
+            <p class="contact-card-value">24 hours, Mon–Fri.</p>
+          </div>
+        </div>
+
+        <!-- Right form -->
+        <div>
+          <div id="form-container">
+            <div class="form-grid-2" style="margin-bottom:1.25rem">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">YOUR NAME <span class="req">*</span></label>
+                <input type="text" class="form-input" placeholder="Maya Okafor" id="f-name">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">EMAIL <span class="req">*</span></label>
+                <input type="email" class="form-input" placeholder="you@company.com" id="f-email">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">COMPANY / PROJECT (OPTIONAL)</label>
+              <input type="text" class="form-input" placeholder="Northwind" id="f-company">
+            </div>
+            <div class="form-grid-2" style="margin-bottom:1.25rem">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">PROJECT TYPE</label>
+                <select class="form-select" id="f-type">
+                  <option>MVP</option>
+                  <option>Discovery Sprint</option>
+                  <option>Product Redesign</option>
+                  <option>Embedded Retainer</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">BUDGET RANGE (OPTIONAL)</label>
+                <select class="form-select" id="f-budget">
+                  <option value="">— Pick one —</option>
+                  <option>&lt;€20k</option>
+                  <option>€20k–€50k</option>
+                  <option>€50k–€100k</option>
+                  <option>€100k+</option>
+                  <option>Not sure yet</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">TELL US ABOUT THE PROJECT <span class="req">*</span></label>
+              <textarea class="form-textarea" id="f-msg" placeholder="What are you trying to ship? What have you tried? What's the deadline that's making this urgent?"></textarea>
+            </div>
+            <div class="form-footer">
+              <p class="form-disclaimer">By submitting, you agree to be contacted about this enquiry.</p>
+              <button class="btn-lime" onclick="submitForm()">SEND MESSAGE ↗</button>
+            </div>
+          </div>
+          <div class="success-box" id="success-box" style="display:none">
+            <div class="success-check">✓</div>
+            <h2 class="success-title">Message received.</h2>
+            <p class="success-sub">A founder will read your message and reply within one business day. Thanks for taking the time to write something real.</p>
+            <button class="btn-outline" onclick="resetForm()" style="margin-top:1rem">Send another</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</div><!-- /contact -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- FOOTER (shared)                                        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<footer id="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-col-wide">
+        <p class="label" style="margin-bottom:1.5rem">/ FORGEE — MVP STUDIO</p>
+        <h3 class="disp-md" style="margin-bottom:2rem">Got a thing<br>you want <span class="text-lime">built?</span></h3>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem">
+          <button class="btn-lime" onclick="showPage('contact')">START A PROJECT ↗</button>
+          <a href="mailto:hello@forgee.studio" class="footer-email">
+            <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="1.3"><rect x=".5" y=".5" width="13" height="10" rx="1"/><path d="M1 1l6 5 6-5"/></svg>
+            hello@forgee.studio
+          </a>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-title">STUDIO</p>
+        <div class="footer-links">
+          <span class="footer-link" onclick="showPage('services')">Services</span>
+          <span class="footer-link" onclick="showPage('work')">Work</span>
+          <span class="footer-link" onclick="showPage('about')">About</span>
+          <span class="footer-link" onclick="showPage('careers')">Careers</span>
+        </div>
+      </div>
+      <div>
+        <p class="footer-col-title">RESOURCES</p>
+        <div class="footer-links">
+          <span class="footer-link" onclick="showPage('journal')">Journal</span>
+          <span class="footer-link" onclick="showPage('contact')">Contact</span>
+        </div>
+        <div style="margin-top:2rem">
+          <p class="footer-col-title">WHERE</p>
+          <p style="color:#fff;font-size:.875rem;font-weight:600;margin-top:.75rem">Berlin · Lisbon</p>
+          <p style="color:#444;font-size:.8125rem;margin-top:.25rem">Remote-first, EU & US hours</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
+        <div class="footer-logo" onclick="showPage('home')" style="cursor:pointer">
+          <div class="footer-logo-box"><span>F</span></div>
+          <span class="footer-logo-name">forgee.</span>
+        </div>
+        <span class="footer-copy">© 2026 Forgee Studio. All rights reserved.</span>
+      </div>
+      <div class="social-icons">
+        <div class="social-icon" title="GitHub">
+          <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        </div>
+        <div class="social-icon" title="LinkedIn">
+          <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </div>
+        <div class="social-icon" title="Twitter/X">
+          <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.741l7.73-8.835L1.254 2.25H8.08l4.259 5.63L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── PAGE ROUTING ──────────────────────────────────────────
+const pages = ['home','services','work','about','journal','journal-post','careers','contact'];
+
+function showPage(name) {
+  pages.forEach(p => {
+    const el = document.getElementById('page-'+p);
+    if (el) el.classList.remove('active');
+  });
+  const target = document.getElementById('page-'+name);
+  if (target) target.classList.add('active');
+
+  // Update nav active states
+  ['services','work','about','journal','careers'].forEach(n => {
+    const link = document.getElementById('nav-'+n);
+    if (link) link.classList.toggle('active', n === name);
+  });
+
+  window.scrollTo({top: 0, behavior: 'instant'});
+  initScrollReveal();
+}
+
+// ── SCROLL ────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ── MOBILE MENU ───────────────────────────────────────────
+function toggleMenu() {
+  const menu = document.getElementById('mobileMenu');
+  const ham = document.getElementById('hamburger');
+  const open = menu.classList.toggle('open');
+  ham.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+
+// ── SCROLL REVEAL ─────────────────────────────────────────
+function initScrollReveal() {
+  setTimeout(() => {
+    const els = document.querySelectorAll('.page.active .fade-up');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    els.forEach(el => obs.observe(el));
+  }, 50);
+}
+initScrollReveal();
+
+// ── JOURNAL POSTS ─────────────────────────────────────────
+const posts = {
+  'mvp-cost-2026': {
+    date: '14 Jan 2026', cat: 'Strategy', read: '8 min read',
+    title: 'What an MVP actually costs in 2026',
+    body: [
+      "We broke down 23 of our last engagements. The short answer: most MVPs that ship in 8–14 weeks cost between €48k and €120k. The long answer requires context that most studios won't give you.",
+      "The dirty secret of the MVP market is that 'MVP' means wildly different things depending on who you ask. A design studio will tell you an MVP is a prototype. A dev shop will tell you it's a working backend. We think it's a live product that real users can pay for.",
+      "Here's what we actually saw across 23 engagements: Discovery & UX Audit ran €6,500–€12k. Design-only projects ran €18k–€35k. Full-stack MVPs ran €48k–€120k depending on integrations, compliance requirements, and data complexity.",
+      "The biggest cost drivers? Payments and auth (always more complex than founders expect), regulated data handling (HIPAA, GDPR, financial services), and scope changes mid-build (we re-quote these in writing, always). The biggest cost savings? Founders who have a clear bet before we start.",
+      "Our advice: start with a discovery sprint. One week, structured. You'll walk out with a written scope, a realistic cost, and a team that already knows your problem. If we're wrong, you've lost a week and €6,500 — not six months and €200k.",
+    ]
+  },
+  'founder-led-design': {
+    date: '22 Dec 2025', cat: 'Design', read: '6 min read',
+    title: 'Founder-led design beats committee design every time',
+    body: [
+      "The best early-stage product decisions we've witnessed share one thing: the founder was in the room, sitting next to the designer, making calls in real time.",
+      "Committee design — where a design goes through review cycles, stakeholder feedback, and 'alignment' meetings before anyone ships anything — produces safe, mediocre products. It optimises for not being wrong, not for being useful.",
+      "Founder-led design is different. The founder knows the customer. They've had the conversations. They know what the product needs to feel like to earn trust on day one. A good designer translates that into a system. But the inputs have to come from the person with the most at stake.",
+      "What this means practically: we insist on weekly founder check-ins during the design phase. Not reviews — conversations. We bring half-finished work. We argue about it. We make decisions. This is uncomfortable for founders who expected a polished deck every Friday. But it ships better products.",
+    ]
+  },
+  'regulated-11-weeks': {
+    date: '30 Nov 2025', cat: 'Engineering', read: '11 min read',
+    title: 'How we ship regulated products in 11 weeks',
+    body: [
+      "Northwind Capital — a regulated investing platform — went from kickoff to live in 11 weeks. This is how we did it without cutting corners on the things that matter.",
+      "Week 1 was discovery only. No code. We mapped the regulatory requirements, the user flows, and the technical constraints. We decided early: use established auth (Auth0), use established payments (Stripe), and build only the differentiated logic ourselves.",
+      "Weeks 2–4: Design. We ran design and frontend in parallel. The designer worked in Figma; the frontend engineer built in Next.js using placeholder data. By week 4, we could click through 90% of the app.",
+      "Weeks 5–9: Core backend. FastAPI, Postgres, Redis for job queues. We built the financial data model first, tested it hard, then built everything else on top of it. We ran compliance checks at the end of each sprint.",
+      "Weeks 10–11: Integration, QA, and launch. Staging environment matched production. We ran penetration testing externally. We wrote runbooks before we shipped. The rituals we dropped: daily standups (replaced with async Loom updates), design reviews (replaced with continuous Figma comments), and sprint retrospectives (too much theatre for an 11-week run).",
+    ]
+  },
+  'kill-roadmap': {
+    date: '18 Oct 2025', cat: 'Product', read: '5 min read',
+    title: 'Kill the roadmap, keep the bet',
+    body: [
+      "Roadmaps lie. Not because the people who write them are dishonest, but because the format incentivises false precision. A roadmap says 'we will ship X in Q3.' A bet says 'we believe X will produce Y result — and here's why.'",
+      "The difference isn't semantic. A roadmap creates pressure to ship the item regardless of what you've learned. A bet creates permission to update your view as evidence comes in.",
+      "We've started every engagement with a written bet since 2022. It's uncomfortable. Founders often resist it — they want a plan, not an acknowledged hypothesis. But the ones who lean into it tend to ship faster and change direction less chaotically.",
+      "The format we use: one sentence stating the problem, one sentence stating the bet, two to three assumptions that need to be true for the bet to pay off, and the minimum thing we'd need to see in production to know we're right. That's the scope. Everything else is theatre.",
+    ]
+  },
+  'fastapi-2025': {
+    date: '4 Sep 2025', cat: 'Engineering', read: '7 min read',
+    title: 'Why we still use FastAPI in 2025',
+    body: [
+      "Everyone's moving to Rust. Everyone's rewriting in Go. We're shipping in FastAPI and will keep doing so for the foreseeable future. Here's the boring, practical case.",
+      "FastAPI's type system gives us correctness guarantees that matter in production. When you're building an API for a regulated product, having Pydantic validation at every layer — request, response, data model — means the failure modes are predictable. The server doesn't accept bad data. It fails loudly and early.",
+      "The ecosystem is mature for what we build: auth (FastAPI-Users), background jobs (Celery, ARQ), async ORM (SQLAlchemy 2.0), file storage (boto3). The docs are good. The community is active. Candidates we interview know it.",
+      "We benchmarked switching costs for one project: estimated 6 weeks of migration for roughly the same capability. The performance difference wasn't significant for our workloads. We shipped the feature instead.",
+    ]
+  },
+  'discovery-sprint': {
+    date: '12 Aug 2025', cat: 'Strategy', read: '9 min read',
+    title: "The discovery sprint isn't a sales pitch",
+    body: [
+      "We've terminated three discovery sprints in the last 18 months. This is considered unusual in the agency world. We think it's the most honest thing we do.",
+      "The discovery sprint's job is to determine whether we should build what the client thinks they want to build. Sometimes the answer is no. Sometimes the problem is real but the proposed solution isn't the right one. Sometimes the founder isn't in a position to move fast enough for the engagement to work.",
+      "When we terminate early, we refund the remaining days. We write a short document explaining what we found and what we'd recommend instead. Two of those three terminated sprints have come back to us later, with better clarity, and we've shipped good things together.",
+      "The studios that use discovery as a funnel — where every discovery leads to a build — are optimising for revenue. We're optimising for work that ships and lasts. Those aren't always the same thing.",
+    ]
+  },
+  'design-systems': {
+    date: '30 Jul 2025', cat: 'Design', read: '6 min read',
+    title: "Design systems for startups that don't have time for design systems",
+    body: [
+      "You don't need a design system in week one. You need three things: a colour palette you've committed to, a type scale that isn't just 'we'll figure it out', and component names that mean the same thing to the designer and the engineer.",
+      "That's it. A Figma file with 12 colours, 5 type styles, and a shared vocabulary. Not a storybook, not an atomic component library, not a 40-page brand guide. Those come later, when you've shipped enough to know what you're actually building.",
+      "The mistake we see founders make is investing in the infrastructure of a design system before they've discovered the product. You end up building components for screens that get cut. The lean version — palette, scale, vocabulary — takes a day to create and buys you six weeks of consistency.",
+      "One practical heuristic: if you can describe the component in three words ('primary button', 'form input', 'nav item'), you have enough of a system to ship. If you need a paragraph, you're designing for a product you don't have yet.",
+    ]
+  },
+  'shipping-before-ready': {
+    date: '15 Jun 2025', cat: 'Product', read: '4 min read',
+    title: "On shipping before you're ready",
+    body: [
+      "We pushed Northwind to market three weeks before they felt ready. The founders were nervous. There were edge cases they wanted to handle. The onboarding wasn't perfect. We shipped anyway.",
+      "Within 72 hours, they had 40 users. Twelve of those users did something the team hadn't anticipated. One edge case turned out to be the most common path. The onboarding they were embarrassed about — users didn't read it anyway.",
+      "The evidence you get from 40 real users in three days is worth more than three weeks of internal speculation. This isn't a radical idea — it's just uncomfortable when it's your product.",
+      "The question isn't 'is this ready?' The question is 'is this true enough to learn from?' If the answer is yes, you should be live.",
+    ]
+  },
+};
+
+function showJournalPost(slug) {
+  const post = posts[slug];
+  if (!post) return;
+  document.getElementById('post-cat').textContent = post.cat;
+  document.getElementById('post-title').textContent = post.title;
+  document.getElementById('post-date').textContent = post.date;
+  document.getElementById('post-read').textContent = post.read;
+  document.getElementById('post-body').innerHTML = post.body
+    .map(p => `<p style="color:#888;font-size:.9375rem;line-height:1.75;margin-bottom:1.5rem">${p}</p>`)
+    .join('');
+  showPage('journal-post');
+}
+
+// ── CONTACT FORM ──────────────────────────────────────────
+function submitForm() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const msg = document.getElementById('f-msg').value.trim();
+  if (!name || !email || !msg) {
+    [
+      {id:'f-name',val:name},
+      {id:'f-email',val:email},
+      {id:'f-msg',val:msg}
+    ].forEach(({id,val}) => {
+      const el = document.getElementById(id);
+      if (!val) { el.style.borderColor='#d4ff00'; } else { el.style.borderColor='#1f1f1f'; }
+    });
+    return;
+  }
+  document.getElementById('form-container').style.display = 'none';
+  document.getElementById('success-box').style.display = 'flex';
+}
+
+function resetForm() {
+  ['f-name','f-email','f-company','f-msg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value=''; el.style.borderColor='#1f1f1f'; }
+  });
+  document.getElementById('form-container').style.display = 'block';
+  document.getElementById('success-box').style.display = 'none';
+}
+</script>
+</body>
+</html>
